@@ -2,6 +2,14 @@
 
 社区生鲜拼团电商平台 —— Monorepo 项目骨架。
 
+## 项目地址
+
+| 资源 | 地址 |
+|------|------|
+| GitHub 仓库 | https://github.com/2025020222/ai-prototype |
+| 克隆地址 | `git clone https://github.com/2025020222/ai-prototype.git` |
+| API 在线文档 | http://localhost:8080/api/doc.html |
+
 ## 项目结构
 
 ```
