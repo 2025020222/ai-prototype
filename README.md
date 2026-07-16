@@ -1,0 +1,132 @@
+# 邻鲜优选 (LinXian)
+
+社区生鲜拼团电商平台 —— Monorepo 项目骨架。
+
+## 项目结构
+
+```
+ai-prototype/
+├── frontend/
+│   ├── web/            # C端 H5 移动端 (Vue 3 + Vant UI, 端口 5173)
+│   └── admin/          # B端管理后台 (Vue 3 + Element Plus, 端口 5174)
+├── backend/            # 后端服务 (Java 8 / Spring Boot 2.7.18, 端口 8080)
+├── env/                # 本地开发环境 (Docker Compose: MySQL 8.0 + Redis 7)
+├── docs/               # 项目文档
+├── README.md
+└── .gitignore
+```
+
+## 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| C端前端 | Vue 3 + Vant UI + TypeScript + Vite |
+| B端前端 | Vue 3 + Element Plus + TypeScript + Vite |
+| 后端 | Java 8 + Spring Boot 2.7.18 + MyBatis-Plus 3.5 |
+| 数据库 | MySQL 8.0 |
+| 缓存 | Redis 7.x |
+| 构建 | Maven 3.6+ / npm |
+
+## 端口一览
+
+| 服务 | 端口 | 地址 | 说明 |
+|------|------|------|------|
+| MySQL | 3306 | — | 数据库 |
+| Redis | 6379 | — | 缓存 |
+| Backend | 8080 | http://localhost:8080/api | Spring Boot 后端 |
+| Swagger UI | 8080 | http://localhost:8080/api/doc.html | API 在线文档（Knife4j 增强版） |
+| Frontend Web | 5173 | http://localhost:5173 | C端 H5 |
+| Frontend Admin | 5174 | http://localhost:5174 | B端管理后台 |
+
+## 本地启动
+
+### 前置条件
+
+- JDK 8+
+- Maven 3.6+
+- Node.js 22+
+- Docker Desktop（运行 MySQL / Redis）
+
+### 1. 启动数据库
+
+本机 MySQL 8.0 已安装，确保服务已运行。
+
+如需 Docker 方式启动（含 Redis）：
+
+```bash
+cd env
+docker-compose up -d
+```
+
+数据库初始化（仅首次）：
+
+```bash
+cd env
+check-db.bat
+```
+
+> 数据库名：`linxian`，用户：`csai` / `root`，密码：`Csai@5936`
+
+### 2. 启动后端
+
+```bash
+cd backend
+# 首次需编译打包
+mvn package -DskipTests
+# 启动
+java -jar target/linxian-server-1.0.0-SNAPSHOT.jar --spring.profiles.active=dev
+```
+
+> 或使用 Maven 直接运行：`mvn spring-boot:run -Dspring-boot.run.profiles=dev`
+
+健康检查：http://localhost:8080/api/actuator/health
+
+### 3. 启动 B端管理后台
+
+```bash
+cd frontend/admin
+npm install
+npm run dev
+```
+
+访问：http://localhost:5174
+
+### 4. 启动 C端前台
+
+```bash
+cd frontend/web
+npm install
+npm run dev
+```
+
+访问：http://localhost:5173
+
+## 连通性验证
+
+启动全部服务后，访问以下端点验证全链路连通：
+
+| 验证项 | 地址 |
+|--------|------|
+| API 在线文档 | http://localhost:8080/api/doc.html |
+| 后端健康检查 | http://localhost:8080/api/actuator/health |
+| Demo 数据接口 | http://localhost:8080/api/demo/list |
+| C端 Demo 页面 | http://localhost:5173 |
+| B端 Demo 页面 | http://localhost:5174 |
+
+## 测试
+
+```bash
+# 后端单元测试
+cd backend
+mvn test
+
+# 前端测试（后续补充）
+cd frontend/admin && npm run test
+cd frontend/web && npm run test
+```
+
+## Git 工作流
+
+- 主分支：`main`
+- 功能分支：`feature/xxx`
+- 提交规范：`<type>: <subject>`（feat / fix / docs / refactor / chore）

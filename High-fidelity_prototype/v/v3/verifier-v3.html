@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>邻鲜优选 - 门店核销 V3</title>
+<style>
+:root {
+  --primary: #4A90D9; --primary-dark: #357ABD; --primary-light: #EBF2FD;
+  --primary-bg: #F5F8FD; --white: #FFFFFF; --border: #DCE7F5;
+  --text: #1A2233; --text-secondary: #5A6A80; --text-muted: #8F9CAA;
+  --price: #E84B3C; --warning: #F0A030; --danger: #E84B3C;
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px;
+  --shadow-sm: 0 2px 10px rgba(74,144,217,.06);
+  --shadow-md: 0 6px 20px rgba(74,144,217,.09);
+  --shadow-lg: 0 14px 40px rgba(30,50,80,.12);
+  --nav-height: 48px; --tab-height: 56px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(180deg, #EDF2FA, #E8EEF8);
+  min-height:100vh; display:flex; justify-content:center; align-items:center;
+  -webkit-font-smoothing:antialiased;
+}
+.app-shell {
+  width:390px; max-width:100vw; min-height:92vh; max-height:844px;
+  background:var(--primary-bg); border-radius:26px; overflow:hidden;
+  display:flex; flex-direction:column;
+  box-shadow: 0 20px 60px rgba(74,144,217,0.14), 0 0 0 1px rgba(74,144,217,0.06);
+}
+@media (max-width:420px) { .app-shell { width:100vw; min-height:100vh; max-height:100vh; border-radius:0; } }
+
+/* Status Bar */
+.status-bar {
+  height:30px; background:linear-gradient(135deg, #5BA0F5, #4A90D9);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 20px; color:rgba(255,255,255,0.9); font-size:11px; flex-shrink:0;
+}
+
+/* Nav */
+.nav-bar { height:var(--nav-height); background:linear-gradient(135deg, #5BA0F5, #4A90D9);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  padding:0 16px; position:relative; }
+.nav-bar .title { color:#fff; font-size:17px; font-weight:700; letter-spacing:.5px; }
+
+/* Content */
+.main-content { flex:1; overflow-y:auto; padding:16px; }
+.main-content::-webkit-scrollbar { width:0; }
+
+/* Card */
+.card { background:var(--white); border-radius:var(--radius-md); padding:20px;
+  box-shadow:var(--shadow-sm); margin-bottom:12px; }
+.card-title { font-size:14px; font-weight:700; color:var(--text); margin-bottom:12px;
+  display:flex; align-items:center; gap:6px; }
+
+/* Input */
+.input-wrap { position:relative; margin-bottom:12px; }
+.input-wrap input { width:100%; padding:14px 16px; border:2px solid var(--border);
+  border-radius:var(--radius-sm); font-size:16px; outline:none; transition:var(--transition);
+  text-align:center; letter-spacing:1px; }
+.input-wrap input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,217,0.1); }
+.input-wrap input::placeholder { color:var(--text-muted); font-size:14px; }
+.input-wrap .scan-icon { position:absolute; right:14px; top:50%; transform:translateY(-50%);
+  font-size:20px; cursor:pointer; color:var(--text-muted); }
+
+/* Buttons */
+.btn { width:100%; padding:14px; border:none; border-radius:24px; font-size:15px;
+  font-weight:700; cursor:pointer; transition:var(--transition); }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-dark); }
+.btn-primary:disabled { background:#ccc; cursor:not-allowed; }
+.btn-danger { background:var(--danger); color:#fff; }
+.btn-outline { background:var(--white); border:2px solid var(--primary); color:var(--primary); }
+
+/* Result card */
+.result-card { background:var(--white); border-radius:var(--radius-md); padding:20px;
+  box-shadow:var(--shadow-md); margin-top:12px; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+.result-card .order-no { font-size:18px; font-weight:700; text-align:center; margin-bottom:16px; }
+.result-card .product-row { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.result-card .product-row img { width:70px; height:70px; border-radius:10px; object-fit:cover; background:#eee; }
+.result-card .product-row .info { flex:1; }
+.result-card .product-row .info .name { font-size:14px; font-weight:600; margin-bottom:4px; }
+.result-card .product-row .info .price { font-size:18px; font-weight:700; color:var(--price); }
+.result-card .product-row .info .qty { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.result-card .meta-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.result-card .meta-tag { display:inline-flex; align-items:center; gap:4px;
+  background:var(--primary-light); padding:5px 10px; border-radius:14px;
+  font-size:11px; color:var(--text-secondary); }
+.result-card .meta-tag .mt-icon { font-size:13px; }
+.result-card .status-badge { text-align:center; padding:8px; border-radius:10px;
+  font-weight:600; font-size:13px; margin-bottom:14px; }
+.status-verifying { background:#FFF0E8; color:#F0A030; }
+.status-verified { background:var(--primary-light); color:var(--primary); }
+.status-cancelled { background:#FFE8E8; color:var(--danger); }
+.status-not-found { background:#FFF0F0; color:var(--danger); }
+.result-card .info-row { display:flex; justify-content:space-between; font-size:13px;
+  color:var(--text-secondary); margin-bottom:4px; }
+
+/* Success Screen */
+.success-screen { text-align:center; padding:40px 20px; }
+.success-screen .check-icon { width:80px; height:80px; border-radius:50%;
+  background:var(--primary); color:#fff; display:flex; align-items:center;
+  justify-content:center; font-size:40px; margin:0 auto 20px;
+  animation:popIn 0.4s ease; }
+@keyframes popIn { 0%{transform:scale(0);} 70%{transform:scale(1.15);} 100%{transform:scale(1);} }
+.success-screen h2 { font-size:22px; color:var(--primary); margin-bottom:8px; }
+.success-screen p { color:var(--text-secondary); margin-bottom:4px; }
+
+/* Tabs */
+.tabs { display:flex; gap:0; background:var(--white); border-radius:var(--radius-md);
+  overflow:hidden; margin-bottom:12px; box-shadow:var(--shadow-sm); }
+.tab { flex:1; text-align:center; padding:12px; cursor:pointer; font-size:14px;
+  color:var(--text-secondary); border-bottom:2px solid transparent; transition:var(--transition); }
+.tab.active { color:var(--primary); border-bottom-color:var(--primary); font-weight:700; }
+
+/* History */
+.history-item { background:var(--white); border-radius:var(--radius-sm); padding:12px;
+  margin-bottom:8px; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:12px; }
+.history-item .hi-status { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.history-item .hi-status.verified { background:var(--primary); }
+.history-item .hi-status.cancelled { background:var(--danger); }
+.history-item .hi-info { flex:1; }
+.history-item .hi-info .hi-no { font-size:13px; font-weight:600; }
+.history-item .hi-info .hi-time { font-size:11px; color:var(--text-muted); }
+.history-item .hi-store { font-size:12px; color:var(--text-muted); }
+
+/* Toast */
+.toast { position:fixed; top:60px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,0.75); color:#fff; padding:10px 24px; border-radius:20px;
+  font-size:13px; z-index:600; opacity:0; transition:opacity 0.3s; pointer-events:none; }
+.toast.show { opacity:1; }
+
+/* Empty */
+.empty { text-align:center; padding:40px 20px; color:var(--text-muted); }
+.empty .icon { font-size:48px; margin-bottom:10px; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>📶 🔋</span>
+  </div>
+  <div class="nav-bar"><span class="title">门店核销</span></div>
+  <div class="main-content" id="mainContent">
+    <!-- Tab Switch -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('verify', this)">🔍 核销订单</div>
+      <div class="tab" onclick="switchTab('history', this)">📋 核销记录</div>
+    </div>
+
+    <!-- Verify Tab -->
+    <div id="verifyTab">
+      <div class="card">
+        <div class="card-title">📱 扫码核销</div>
+        <div class="input-wrap">
+          <input type="text" id="orderInput" placeholder="请输入订单号或核销码" onkeydown="if(event.key==='Enter')searchOrder()">
+          <span class="scan-icon" title="扫码" onclick="simulateScan()">📷</span>
+        </div>
+        <button class="btn btn-primary" id="searchBtn" onclick="searchOrder()">查询订单</button>
+      </div>
+      <div id="searchResult"></div>
+    </div>
+
+    <!-- History Tab -->
+    <div id="historyTab" style="display:none;">
+      <div id="historyList"></div>
+      <div id="historyEmpty" class="empty"><div class="icon">📋</div><p>暂无核销记录</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+// Simulated orders assigned to this store (阳光便利店)
+const storeOrders = [
+  { id:'LX20260715001', product:'新疆阿克苏冰糖心苹果', img:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=140&h=140&fit=crop&q=80', qty:1, amount:29.90, status:'verifying', time:'2026-07-15 09:30', receiver:'张三', phone:'138****1234', store:'阳光便利店', verifyCode:'LX15001' },
+  { id:'LX20260714004', product:'山东大樱桃 3斤装', img:'https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=140&h=140&fit=crop&q=80', qty:1, amount:39.90, status:'verifying', time:'2026-07-14 14:20', receiver:'赵六', phone:'136****3456', store:'阳光便利店', verifyCode:'LX14004' },
+  { id:'LX20260713007', product:'进口蓝莓4盒装', img:'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=140&h=140&fit=crop&q=80', qty:1, amount:49.90, status:'completed', time:'2026-07-13 16:00', receiver:'吴九', phone:'131****7890', store:'阳光便利店', verifyCode:'LX13007' },
+  { id:'LX20260712008', product:'海南小台农芒果 5斤装', img:'https://images.unsplash.com/photo-1553279768-865429fa0078?w=140&h=140&fit=crop&q=80', qty:2, amount:39.80, status:'completed', time:'2026-07-12 11:30', receiver:'郑十', phone:'130****4567', store:'阳光便利店', verifyCode:'LX12008' },
+];
+const currentStore = '阳光便利店';
+const verifierName = '李店长';
+
+// Current state
+let currentTab = 'verify';
+let lastSearchResult = null;
+
+// ==================== TOAST ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ==================== TAB SWITCH ====================
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('verifyTab').style.display = tab === 'verify' ? 'block' : 'none';
+  document.getElementById('historyTab').style.display = tab === 'history' ? 'block' : 'none';
+  if (tab === 'history') renderHistory();
+}
+
+// ==================== SCAN SIMULATION ====================
+function simulateScan() {
+  // Simulate QR code scan by picking a random pending order
+  const pending = storeOrders.filter(o => o.status === 'verifying');
+  if (pending.length > 0) {
+    const randomOrder = pending[Math.floor(Math.random() * pending.length)];
+    document.getElementById('orderInput').value = randomOrder.id;
+    searchOrder();
+  } else {
+    showToast('暂无可核销订单');
+  }
+}
+
+// ==================== SEARCH ORDER ====================
+function searchOrder() {
+  const query = document.getElementById('orderInput').value.trim();
+  if (!query) { showToast('请输入订单号或核销码'); return; }
+
+  // Search by order ID or verify code
+  const order = storeOrders.find(o => o.id === query || o.verifyCode === query);
+  const container = document.getElementById('searchResult');
+
+  if (!order) {
+    container.innerHTML = `
+      <div class="result-card">
+        <div class="order-no">订单未找到</div>
+        <div class="status-badge status-not-found">⚠️ 未查询到该订单</div>
+        <p style="text-align:center; color:var(--text-muted); font-size:13px;">
+          请确认订单号是否正确，或该订单不属于本门店
+        </p>
+        <button class="btn btn-outline" style="margin-top:12px;" onclick="document.getElementById('orderInput').value='';document.getElementById('searchResult').innerHTML='';">重新查询</button>
+      </div>`;
+    return;
+  }
+
+  // Check if order belongs to this store
+  if (order.store !== currentStore) {
+    container.innerHTML = `
+      <div class="result-card">
+        <div class="order-no">订单 ${order.id}</div>
+        <div class="status-badge status-not-found">⚠️ 该订单不属于本门店</div>
+        <p style="text-align:center; color:var(--text-muted); font-size:13px;">
+          该订单的取货门店为：${order.store}<br>请联系商家确认
+        </p>
+        <button class="btn btn-outline" style="margin-top:12px;" onclick="document.getElementById('orderInput').value='';document.getElementById('searchResult').innerHTML='';">重新查询</button>
+      </div>`;
+    return;
+  }
+
+  lastSearchResult = order;
+  renderOrderResult(order);
+}
+
+function renderOrderResult(order) {
+  const container = document.getElementById('searchResult');
+  const alreadyVerified = order.status === 'completed';
+  const isVerifying = order.status === 'verifying';
+
+  let statusHtml, btnHtml;
+  if (alreadyVerified) {
+    statusHtml = '<div class="status-badge status-verified">✅ 已核销</div>';
+    btnHtml = '<button class="btn btn-outline" onclick="document.getElementById(\'orderInput\').value=\'\';document.getElementById(\'searchResult\').innerHTML=\'\';">查询其他订单</button>';
+  } else if (isVerifying) {
+    statusHtml = '<div class="status-badge status-verifying">⏳ 待核销</div>';
+    btnHtml = `<button class="btn btn-primary" onclick="doVerify('${order.id}')">✅ 确认核销</button>`;
+  } else {
+    statusHtml = '<div class="status-badge status-cancelled">❌ 已取消</div>';
+    btnHtml = '<button class="btn btn-outline" onclick="document.getElementById(\'orderInput\').value=\'\';document.getElementById(\'searchResult\').innerHTML=\'\';">查询其他订单</button>';
+  }
+
+  container.innerHTML = `
+    <div class="result-card">
+      <div class="order-no">📦 ${order.id}</div>
+      ${statusHtml}
+      <div class="product-row">
+        <img src="${order.img}" alt="" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2270%22 height=%2270%22%3E%3Crect fill=%22%23f0f0f0%22 width=%2270%22 height=%2270%22 rx=%2210%22/%3E%3Ctext x=%2235%22 y=%2240%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2212%22%3E暂无%3C/text%3E%3C/svg%3E'">
+        <div class="info">
+          <div class="name">${order.product}</div>
+          <div class="price">¥${order.amount.toFixed(2)}</div>
+          <div class="qty">数量: x${order.qty}</div>
+        </div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-tag"><span class="mt-icon">👤</span>${order.receiver}</div>
+        <div class="meta-tag"><span class="mt-icon">📱</span>${order.phone}</div>
+        <div class="meta-tag"><span class="mt-icon">📍</span>${order.store}</div>
+        <div class="meta-tag"><span class="mt-icon">🕐</span>${order.time}</div>
+      </div>
+      <div class="info-row"><span>核销码</span><span style="font-weight:600; letter-spacing:1px;">${order.verifyCode}</span></div>
+      ${btnHtml}
+    </div>`;
+}
+
+// ==================== VERIFY ORDER ====================
+function doVerify(oid) {
+  const order = storeOrders.find(o => o.id === oid);
+  if (!order || order.status !== 'verifying') {
+    showToast('当前订单状态不支持核销');
+    return;
+  }
+
+  // Perform verification
+  order.status = 'completed';
+  order.verifyTime = new Date().toLocaleString('zh-CN', { hour12: false });
+  order.verifiedBy = verifierName;
+
+  // Show success screen
+  document.getElementById('searchResult').innerHTML = `
+    <div class="result-card">
+      <div class="success-screen">
+        <div class="check-icon">✓</div>
+        <h2>核销成功</h2>
+        <p>订单 ${oid} 已核销</p>
+        <p style="font-size:12px; color:var(--text-muted);">操作人: ${verifierName}</p>
+        <p style="font-size:12px; color:var(--text-muted);">核销时间: ${order.verifyTime}</p>
+        <div style="display:flex; gap:8px; margin-top:16px;">
+          <button class="btn btn-primary" onclick="document.getElementById('orderInput').value='';document.getElementById('searchResult').innerHTML='';" style="flex:1;">继续核销</button>
+          <button class="btn btn-outline" onclick="switchTab('history', document.querySelectorAll('.tab')[1])" style="flex:1;">查看记录</button>
+        </div>
+      </div>
+    </div>`;
+
+  showToast('核销成功！');
+}
+
+// ==================== HISTORY ====================
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  const verified = storeOrders.filter(o => o.status === 'completed' && o.verifyTime);
+
+  if (verified.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  list.innerHTML = verified.map(o => `
+    <div class="history-item">
+      <div class="hi-status ${o.status}"></div>
+      <div class="hi-info">
+        <div class="hi-no">${o.id}</div>
+        <div class="hi-time">${o.verifyTime || o.time}</div>
+      </div>
+      <div class="hi-store">${o.receiver}</div>
+      <span style="font-size:14px; font-weight:700;">¥${o.amount.toFixed(2)}</span>
+    </div>`).join('');
+}
+
+// ==================== INIT ====================
+// Keyboard shortcut for demo: press Enter in input to search
+document.getElementById('orderInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') searchOrder();
+});
+
+// Pre-fill with a demo order for convenience
+document.getElementById('orderInput').value = 'LX15001';
+</script>
+</body>
+</html>

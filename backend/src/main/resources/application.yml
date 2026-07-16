@@ -1,0 +1,57 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: linxian-server
+  profiles:
+    active: dev
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+# MyBatis-Plus
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.linxian.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+# Springdoc OpenAPI 配置（底层引擎）
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html          # Swagger UI 入口（保留兼容）
+  api-docs:
+    path: /v3/api-docs              # OpenAPI JSON 文档
+
+# Knife4j 增强 UI 配置
+knife4j:
+  enable: true                      # 启用 Knife4j 增强
+  setting:
+    language: zh-CN                 # 中文界面
+    enable-swagger-models: true     # 显示 Swagger Models 分类
+    swagger-model-name: 实体类      # Models 分类名称
+    enable-footer: false            # 关闭默认 footer
+    enable-footer-custom: true      # 开启自定义 footer
+    footer-custom-content: 邻鲜优选 © 2026 | 社区生鲜拼团电商平台 | API v1.0
+    enable-document-manage: true    # 开启文档管理功能
+    enable-version: true            # 显示版本切换按钮
