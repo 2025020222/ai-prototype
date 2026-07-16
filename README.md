@@ -7,7 +7,7 @@
 | 资源 | 地址 |
 |------|------|
 | GitHub 仓库 | https://github.com/2025020222/ai-prototype |
-| 克隆地址 | `git clone https://github.com/2025020222/ai-prototype.git` |
+| 克隆地址 (SSH) | `git clone git@github.com:2025020222/ai-prototype.git` |
 | API 在线文档 | http://localhost:8080/api/doc.html |
 
 ## 项目结构
@@ -46,14 +46,17 @@ ai-prototype/
 | Frontend Web | 5173 | http://localhost:5173 | C端 H5 |
 | Frontend Admin | 5174 | http://localhost:5174 | B端管理后台 |
 
+> **注意**：后端配置了 `context-path: /api`，所有接口都在 `/api` 路径下。直接访问 `http://localhost:8080` 会返回 404，请使用上表中带 `/api` 前缀的地址。
+
 ## 本地启动
 
 ### 前置条件
 
 - JDK 8+
-- Maven 3.6+
+- Maven 3.6+（如已有编译好的 jar，可直接用 `java -jar` 启动，无需 Maven）
 - Node.js 22+
-- Docker Desktop（运行 MySQL / Redis）
+- MySQL 8.0（本机安装或 Docker）
+- Redis 7.x（可选，本机安装或 Docker）
 
 ### 1. 启动数据库
 
