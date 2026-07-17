@@ -3,6 +3,7 @@ package com.linxian.controller;
 import com.linxian.common.Result;
 import com.linxian.entity.DemoEntity;
 import com.linxian.mapper.DemoMapper;
+import com.linxian.util.JwtUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -13,7 +14,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 连通性验证 Demo 接口
@@ -28,6 +31,16 @@ import java.util.List;
 public class DemoController {
 
     private final DemoMapper demoMapper;
+    private final JwtUtil jwtUtil;
+
+    @GetMapping("/token")
+    public Result<Map<String, String>> getToken() {
+        String token = jwtUtil.generateToken(1L, "13800138000");
+        Map<String, String> result = new HashMap<>();
+        result.put("token", token);
+        result.put("userId", "1");
+        return Result.ok(result);
+    }
 
     @Operation(
             summary = "全链路连通性验证",

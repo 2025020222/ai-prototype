@@ -30,10 +30,9 @@ if "%HOME%" == "" (set "HOME=%HOMEDRIVE%%HOMEPATH%")
 @REM Execute a user defined script before this one
 if exist "%HOME%\mavenrc_pre.cmd" call "%HOME%\mavenrc_pre.cmd"
 
+set "MAVEN_PROJECTBASEDIR=%cd%"
 set "WRAPPER_JAR=%MAVEN_PROJECTBASEDIR%\.mvn\wrapper\maven-wrapper.jar"
 set "WRAPPER_LAUNCHER=org.apache.maven.wrapper.MavenWrapperMain"
-
-set "MAVEN_PROJECTBASEDIR=%cd%"
 
 @REM Download maven-wrapper.jar if not exists
 if not exist "%WRAPPER_JAR%" (
@@ -46,7 +45,7 @@ if not exist "%WRAPPER_JAR%" (
 )
 
 set "MAVEN_OPTS=%MAVEN_OPTS% -Dfile.encoding=UTF-8"
-"%JAVA_HOME%\bin\java.exe" %MAVEN_OPTS% -classpath "%WRAPPER_JAR%" %WRAPPER_LAUNCHER% %MAVEN_CONFIG% %*
+"%JAVA_HOME%\bin\java.exe" %MAVEN_OPTS% -Dmaven.multiModuleProjectDirectory="%MAVEN_PROJECTBASEDIR%" -classpath "%WRAPPER_JAR%" %WRAPPER_LAUNCHER% %MAVEN_CONFIG% %*
 if errorlevel 1 goto error
 
 goto end

@@ -60,8 +60,10 @@ public class Knife4jConfig {
                         new Server().url("http://localhost:8080/api").description("本地开发环境"),
                         new Server().url("https://api.linxian.cn/api").description("生产环境（预留）")))
                 .tags(Arrays.asList(
+                        new Tag().name("C端-用户").description("消费者注册/登录/个人信息管理"),
                         new Tag().name("C端-商品").description("商品浏览、分类、详情--消费者端"),
                         new Tag().name("C端-订单").description("下单、支付、订单查询--消费者端"),
+                        new Tag().name("B端-账号管理").description("管理员登录/修改密码/认证管理--管理后台"),
                         new Tag().name("B端-商品管理").description("商品上下架、分类维护--管理后台"),
                         new Tag().name("B端-订单管理").description("订单处理、核销、发货--管理后台"),
                         new Tag().name("系统接口").description("健康检查、连通性验证等公共接口")));
@@ -73,7 +75,8 @@ public class Knife4jConfig {
         return GroupedOpenApi.builder()
                 .group("C端接口")
                 .displayName("C端接口（消费者）")
-                .pathsToMatch("/demo/**")
+                .pathsToMatch("/demo/**", "/user/**")
+                .pathsToExclude("/admin/**")
                 .build();
     }
 
@@ -83,7 +86,7 @@ public class Knife4jConfig {
         return GroupedOpenApi.builder()
                 .group("B端接口")
                 .displayName("B端接口（管理后台）")
-                .pathsToExclude("/demo/**")
+                .pathsToMatch("/admin/**")
                 .build();
     }
 

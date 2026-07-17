@@ -1,0 +1,5 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	name	price	stock
+1	新疆阿克苏冰糖心苹果	29.90	119
+2	泰国金枕头榴莲 2-3斤装	89.00	34
+3	海南小台农芒果 5斤装	19.90	200

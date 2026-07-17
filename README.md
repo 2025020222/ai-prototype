@@ -15,11 +15,15 @@
 ```
 ai-prototype/
 ├── frontend/
-│   ├── web/            # C端 H5 移动端 (Vue 3 + Vant UI, 端口 5173)
-│   └── admin/          # B端管理后台 (Vue 3 + Element Plus, 端口 5174)
-├── backend/            # 后端服务 (Java 8 / Spring Boot 2.7.18, 端口 8080)
-├── env/                # 本地开发环境 (Docker Compose: MySQL 8.0 + Redis 7)
-├── docs/               # 项目文档
+│   ├── web/                  # C端 H5 移动端 (Vue 3 + Vant UI, 端口 5173)
+│   └── admin/                # B端管理后台 (Vue 3 + Element Plus, 端口 5174)
+├── backend/                  # 后端服务 (Java 8 / Spring Boot 2.7.18, 端口 8080)
+├── env/                      # 数据库初始化脚本 (init.sql 等)
+├── High-fidelity_prototype/  # 高保真原型 (HTML + 需求文档)
+├── 02-产品PRD.md              # 产品需求文档
+├── 03-技术方案-老师.md         # 技术方案文档
+├── 项目全局审查报告.md          # 项目质量审查报告
+├── test_e2e_full.ps1          # E2E 全链路自动化测试脚本
 ├── README.md
 └── .gitignore
 ```
@@ -41,12 +45,11 @@ ai-prototype/
 |------|------|------|------|
 | MySQL | 3306 | — | 数据库 |
 | Redis | 6379 | — | 缓存 |
-| Backend | 8080 | http://localhost:8080/api | Spring Boot 后端 |
-| Swagger UI | 8080 | http://localhost:8080/api/doc.html | API 在线文档（Knife4j 增强版） |
+| Backend | 8080 | http://localhost:8080/api/doc.html | Spring Boot 后端（Knife4j 在线文档） |
 | Frontend Web | 5173 | http://localhost:5173 | C端 H5 |
 | Frontend Admin | 5174 | http://localhost:5174 | B端管理后台 |
 
-> **注意**：后端配置了 `context-path: /api`，所有接口都在 `/api` 路径下。直接访问 `http://localhost:8080` 会返回 404，请使用上表中带 `/api` 前缀的地址。
+> **注意**：后端配置了 `context-path: /api`，所有接口都在 `/api` 路径下。直接访问 `http://localhost:8080` 或 `http://localhost:8080/api` 会返回 404，请使用含具体路径的地址（如 `/api/doc.html`）。
 
 ## 本地启动
 
@@ -126,14 +129,20 @@ npm run dev
 
 ## 测试
 
+### E2E 全链路自动化测试
+
+覆盖 C端 + B端全业务流程，含用户注册/登录、商品浏览、下单支付、退款、库存验证等 74 项测试用例：
+
 ```bash
-# 后端单元测试
+# 确保后端已启动（localhost:8080），然后执行
+powershell -ExecutionPolicy Bypass -File test_e2e_full.ps1
+```
+
+### 后端单元测试
+
+```bash
 cd backend
 mvn test
-
-# 前端测试（后续补充）
-cd frontend/admin && npm run test
-cd frontend/web && npm run test
 ```
 
 ## Git 工作流

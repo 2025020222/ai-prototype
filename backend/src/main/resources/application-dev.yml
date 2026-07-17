@@ -6,6 +6,8 @@ server:
     include-stacktrace: always
 
 spring:
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/linxian?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
@@ -16,3 +18,10 @@ spring:
     port: 6379
     password: Csai@5936
     timeout: 3000ms
+
+# JWT 配置
+app:
+  jwt:
+    secret: linxian-jwt-secret-key-2026-for-consumer-auth-v1
+    expiration-days: 7
+    admin-expiration-hours: 2
