@@ -15,15 +15,16 @@
 ```
 ai-prototype/
 ├── frontend/
-│   ├── web/                  # C端 H5 移动端 (Vue 3 + Vant UI, 端口 5173)
-│   └── admin/                # B端管理后台 (Vue 3 + Element Plus, 端口 5174)
-├── backend/                  # 后端服务 (Java 8 / Spring Boot 2.7.18, 端口 8080)
-├── env/                      # 数据库初始化脚本 (init.sql 等)
-├── High-fidelity_prototype/  # 高保真原型 (HTML + 需求文档)
-├── 02-产品PRD.md              # 产品需求文档
-├── 03-技术方案-老师.md         # 技术方案文档
-├── 项目全局审查报告.md          # 项目质量审查报告
-├── test_e2e_full.ps1          # E2E 全链路自动化测试脚本
+│   ├── web/                   # C端 H5 移动端 (Vue 3 + Vant UI, 端口 5173)
+│   └── admin/                 # B端管理后台 (Vue 3 + Element Plus, 端口 5174)
+├── backend/                   # 后端服务 (Java 8 / Spring Boot 2.7.18, 端口 8080)
+├── env/                       # 数据库初始化 (init.sql + 工具脚本)
+├── High-fidelity_prototype/   # 高保真原型 (HTML + 功能点文档)
+├── 02-产品PRD.md               # 产品需求文档
+├── 03-技术方案-老师.md          # 技术方案文档
+├── 项目全局审查报告.md           # 项目质量审查报告
+├── test_e2e_full.ps1           # E2E 全链路自动化测试 (74 项用例)
+├── reset_admin.sql             # 管理员密码重置工具
 ├── README.md
 └── .gitignore
 ```
@@ -76,7 +77,8 @@ docker-compose up -d
 
 ```bash
 cd env
-check-db.bat
+# 导入完整建表 + 种子数据（幂等安全，可重复执行）
+mysql -uroot -p linxian < init.sql
 ```
 
 > 数据库名：`linxian`，用户：`csai` / `root`，密码：`Csai@5936`
